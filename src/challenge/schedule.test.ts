@@ -1,5 +1,11 @@
-import { describe, expect, it } from "vitest";
-import { resolveDay, schedule, today } from "./schedule";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  currentDate,
+  PREVIEW_PREVIOUS_YEAR,
+  resolveDay,
+  schedule,
+  today,
+} from "./schedule";
 
 describe("2027 schedule", () => {
   it("builds a valid schedule for 2027", () => {
@@ -27,20 +33,65 @@ describe("2027 schedule", () => {
   });
 });
 
-describe("today", () => {
-  it("uses Lisbon time", () => {
+describe("currentDate", () => {
+  it("is the date in Lisbon during 2027", () => {
     // 23:30 UTC on Jul 1st is 00:30 on Jul 2nd in Lisbon (UTC+1 in summer).
+    expect(currentDate(new Date("2027-07-01T23:30:00Z"))).toBe("2027-07-02");
+  });
+
+  it("previews 2026 as the same day in 2027", () => {
+    expect(PREVIEW_PREVIOUS_YEAR).toBe(true);
+    expect(currentDate(new Date("2026-12-29T12:00:00Z"))).toBe("2027-12-29");
+    expect(currentDate(new Date("2026-01-01T12:00:00Z"))).toBe("2027-01-01");
+  });
+
+  it("switches the preview off from January 1st 2027 in Lisbon", () => {
+    expect(currentDate(new Date("2026-12-31T23:59:00Z"))).toBe("2027-12-31");
+    expect(currentDate(new Date("2027-01-01T00:00:00Z"))).toBe("2027-01-01");
+  });
+
+  it("leaves other years alone", () => {
+    expect(currentDate(new Date("2025-06-01T12:00:00Z"))).toBe("2025-06-01");
+    expect(currentDate(new Date("2028-06-01T12:00:00Z"))).toBe("2028-06-01");
+  });
+
+  describe("CHALLENGE_TODAY override", () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it("pretends it's the given day", () => {
+      vi.stubEnv("CHALLENGE_TODAY", "2027-07-01");
+      expect(currentDate(new Date("2026-12-29T12:00:00Z"))).toBe("2027-07-01");
+      expect(today()?.date).toBe("2027-07-01");
+    });
+
+    it("is ignored when empty", () => {
+      vi.stubEnv("CHALLENGE_TODAY", "");
+      expect(currentDate(new Date("2027-03-12T12:00:00Z"))).toBe("2027-03-12");
+    });
+
+    it("rejects invalid dates", () => {
+      vi.stubEnv("CHALLENGE_TODAY", "2027-02-30");
+      expect(() => currentDate()).toThrow(/CHALLENGE_TODAY: .*no such day/);
+    });
+  });
+});
+
+describe("today", () => {
+  it("is the schedule day for the current date", () => {
     expect(today(new Date("2027-07-01T23:30:00Z"))?.date).toBe("2027-07-02");
   });
 
-  it("returns undefined outside 2027", () => {
-    expect(today(new Date("2026-12-31T12:00:00Z"))).toBeUndefined();
+  it("returns undefined outside 2027 and its preview year", () => {
+    expect(today(new Date("2025-12-31T12:00:00Z"))).toBeUndefined();
+    expect(today(new Date("2028-01-01T12:00:00Z"))).toBeUndefined();
   });
 });
 
 describe("resolveDay", () => {
   const during2027 = new Date("2027-05-10T12:00:00Z");
-  const before2027 = new Date("2026-12-29T12:00:00Z");
+  const before2027 = new Date("2025-12-29T12:00:00Z");
 
   it("uses the requested date when it is valid", () => {
     expect(resolveDay("2027-03-14", during2027)).toEqual({

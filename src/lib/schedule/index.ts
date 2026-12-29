@@ -3,6 +3,7 @@ export {
   type CalendarDate,
   calendarDateInTimeZone,
   dayOfYear,
+  formatCalendarDate,
   parseCalendarDate,
 } from "./calendar-date";
 export {
