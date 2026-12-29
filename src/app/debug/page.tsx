@@ -15,7 +15,7 @@ import {
 const FIRST_DAY = schedule.firstDate;
 const LAST_DAY = schedule.lastDate;
 
-export default function Page(props: PageProps<"/">) {
+export default function Page(props: PageProps<"/debug">) {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-8 p-6 font-mono text-sm">
       <header className="flex flex-col gap-1">
@@ -32,7 +32,9 @@ export default function Page(props: PageProps<"/">) {
   );
 }
 
-async function Debug({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+async function Debug({
+  searchParams,
+}: Pick<PageProps<"/debug">, "searchParams">) {
   const { date: requested } = await searchParams;
   // Render on every request, so "today" is the real current date.
   await connection();
@@ -72,7 +74,7 @@ function DateControls({
   return (
     <section className="flex flex-wrap items-center gap-2">
       <Link
-        href={`/?date=${addDays(date, -1)}`}
+        href={`/debug?date=${addDays(date, -1)}`}
         className={`${link} ${date === FIRST_DAY ? disabled : ""}`}
         aria-disabled={date === FIRST_DAY}
       >
@@ -92,17 +94,17 @@ function DateControls({
         </button>
       </form>
       <Link
-        href={`/?date=${addDays(date, 1)}`}
+        href={`/debug?date=${addDays(date, 1)}`}
         className={`${link} ${date === LAST_DAY ? disabled : ""}`}
         aria-disabled={date === LAST_DAY}
       >
         Next →
       </Link>
-      <Link href="/" className={link}>
+      <Link href="/debug" className={link}>
         Today
       </Link>
       <span className="text-muted-foreground">
-        Real date in Lisbon: {realToday ?? "not in 2027"}
+        Today (for the challenge): {realToday ?? "not in 2027"}
       </span>
     </section>
   );
@@ -281,7 +283,7 @@ function Table({
 
 function DateLink({ date }: { date: CalendarDate }) {
   return (
-    <Link href={`/?date=${date}`} className="underline">
+    <Link href={`/debug?date=${date}`} className="underline">
       {date}
     </Link>
   );
