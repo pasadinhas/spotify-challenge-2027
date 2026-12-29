@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# spotify-challenge-2027
 
-## Getting Started
+A web app built on the [Spotify Web API](https://developer.spotify.com/documentation/web-api).
 
-First, run the development server:
+> **Status:** early setup. The project skeleton is in place; the Spotify integration is not built yet.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
+## Tech stack
+
+- [Next.js 16](https://nextjs.org) (App Router, Turbopack) with React 19
+- [TypeScript](https://www.typescriptlang.org) in strict mode
+- [Tailwind CSS v4](https://tailwindcss.com), configured in `src/app/globals.css`
+- [shadcn/ui](https://ui.shadcn.com) components in `src/components/ui`
+- [Biome](https://biomejs.dev) for linting and formatting
+- [pnpm](https://pnpm.io) as the package manager
+
+## Requirements
+
+- Node.js 26 (see `.nvmrc`)
+- pnpm 12 (`brew install pnpm`)
+
+## Getting started
+
+```sh
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command       | What it does                              |
+| ------------- | ----------------------------------------- |
+| `pnpm dev`    | Start the dev server                      |
+| `pnpm build`  | Build for production                      |
+| `pnpm start`  | Serve the production build                |
+| `pnpm lint`   | Check linting and formatting with Biome   |
+| `pnpm format` | Fix formatting with Biome                 |
 
-## Learn More
+## Project structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+  app/              Routes, layouts and global styles (App Router)
+  components/ui/    shadcn/ui components
+  lib/              Shared helpers
+public/             Static assets
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Adding UI components
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```sh
+pnpm dlx shadcn@latest add <component>
+```
 
-## Deploy on Vercel
+Components are copied into `src/components/ui` and can be edited freely.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Environment variables
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Secrets go in `.env.local`, which is ignored by git. Never commit Spotify credentials.
+Spotify app credentials come from the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard).
+
+## License
+
+[MIT](LICENSE)
