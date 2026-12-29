@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   type ChallengeDay,
   createSchedule,
+  isChallengeDay,
   type Rule,
   type ScheduleConfig,
   type TimeRange,
@@ -119,6 +120,40 @@ describe("createSchedule", () => {
   });
 });
 
+describe("turn", () => {
+  const schedule = createSchedule(config);
+
+  it("counts each player's turns from 1 to 121", () => {
+    for (const player of players) {
+      const turns = challengeDays(schedule.days)
+        .filter((d) => d.player === player)
+        .map((d) => d.turn);
+      expect(turns).toEqual(Array.from({ length: 121 }, (_, i) => i + 1));
+    }
+  });
+});
+
+describe("schedule.withCombination", () => {
+  const schedule = createSchedule(config);
+  const day = challengeDays(schedule.days)[100];
+
+  it("returns one day per player with the same range and rule", () => {
+    const days = schedule.withCombination(day);
+    expect(days).toHaveLength(players.length);
+    expect(new Set(days.map((d) => d.player))).toEqual(new Set(players));
+    for (const d of days) {
+      expect(d.range.id).toBe(day.range.id);
+      expect(d.rule.id).toBe(day.rule.id);
+    }
+    expect(days).toContain(day);
+  });
+
+  it("returns the days in date order", () => {
+    const dates = schedule.withCombination(day).map((d) => d.date);
+    expect(dates).toEqual([...dates].sort());
+  });
+});
+
 describe("schedule.on", () => {
   const schedule = createSchedule(config);
 
@@ -164,5 +199,104 @@ describe("config validation", () => {
 
   it("rejects invalid seeds", () => {
     expect(() => createSchedule({ ...config, seed: -1 })).toThrow(RangeError);
+  });
+});
+
+describe("schedule metadata", () => {
+  const schedule = createSchedule(config);
+
+  it("exposes the year's bounds, players and turns per player", () => {
+    expect(schedule.firstDate).toBe("2027-01-01");
+    expect(schedule.lastDate).toBe("2027-12-31");
+    expect(schedule.players).toEqual(players);
+    expect(schedule.turnsPerPlayer).toBe(121);
+  });
+});
+
+describe("isChallengeDay", () => {
+  const schedule = createSchedule(config);
+
+  it("is false on free days and true otherwise", () => {
+    expect(isChallengeDay(schedule.days[0])).toBe(false);
+    expect(isChallengeDay(schedule.days[1])).toBe(true);
+    expect(isChallengeDay(schedule.days[364])).toBe(false);
+  });
+});
+
+describe("schedule.after", () => {
+  const schedule = createSchedule(config);
+
+  it("returns the next days, not including the given one", () => {
+    expect(schedule.after("2027-03-14", 3).map((d) => d.date)).toEqual([
+      "2027-03-15",
+      "2027-03-16",
+      "2027-03-17",
+    ]);
+  });
+
+  it("stops at the end of the year", () => {
+    expect(schedule.after("2027-12-30", 7).map((d) => d.date)).toEqual([
+      "2027-12-31",
+    ]);
+    expect(schedule.after("2027-12-31", 7)).toEqual([]);
+  });
+
+  it("handles dates outside the year", () => {
+    expect(schedule.after("2026-12-31", 2).map((d) => d.date)).toEqual([
+      "2027-01-01",
+      "2027-01-02",
+    ]);
+    expect(schedule.after("2028-01-01", 2)).toEqual([]);
+  });
+
+  it("returns nothing for a non-positive count", () => {
+    expect(schedule.after("2027-03-14", 0)).toEqual([]);
+    expect(schedule.after("2027-03-14", -1)).toEqual([]);
+  });
+});
+
+describe("schedule.progress", () => {
+  const schedule = createSchedule(config);
+  const byPlayer = (date: string) =>
+    Object.fromEntries(
+      schedule.progress(date).map((p) => [p.player, [p.played, p.remaining]]),
+    );
+
+  it("has no turns played before or on January 1st", () => {
+    expect(byPlayer("2026-06-01")).toEqual({
+      Ana: [0, 121],
+      Bruno: [0, 121],
+      Clara: [0, 121],
+    });
+    expect(byPlayer("2027-01-01")).toEqual(byPlayer("2026-06-01"));
+  });
+
+  it("includes the given day", () => {
+    expect(byPlayer("2027-01-02")).toEqual({
+      Ana: [1, 120],
+      Bruno: [0, 121],
+      Clara: [0, 121],
+    });
+    expect(byPlayer("2027-01-04")).toEqual({
+      Ana: [1, 120],
+      Bruno: [1, 120],
+      Clara: [1, 120],
+    });
+  });
+
+  it("has every turn played by the end of the year", () => {
+    const done = { Ana: [121, 0], Bruno: [121, 0], Clara: [121, 0] };
+    expect(byPlayer("2027-12-30")).toEqual(done);
+    expect(byPlayer("2027-12-31")).toEqual(done);
+    expect(byPlayer("2028-06-01")).toEqual(done);
+  });
+
+  it("matches each day's turn counter", () => {
+    for (const day of challengeDays(schedule.days)) {
+      const mine = schedule
+        .progress(day.date)
+        .find((p) => p.player === day.player);
+      expect(mine?.played).toBe(day.turn);
+    }
   });
 });

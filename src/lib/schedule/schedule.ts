@@ -54,19 +54,47 @@ export interface FreeDay<P extends string> extends BaseDay {
 export interface ChallengeDay<P extends string> extends BaseDay, Combination {
   kind: "challenge";
   player: P;
+  /** 1-based count of this player's turns so far, including this one. */
+  turn: number;
 }
 
 export type ScheduleDay<P extends string> = FreeDay<P> | ChallengeDay<P>;
 
+export function isChallengeDay<P extends string>(
+  day: ScheduleDay<P>,
+): day is ChallengeDay<P> {
+  return day.kind === "challenge";
+}
+
+export interface PlayerProgress<P extends string> {
+  player: P;
+  /** Turns up to and including the given date. */
+  played: number;
+  remaining: number;
+}
+
 export interface Schedule<P extends string> {
   year: number;
   seed: number;
+  players: readonly P[];
+  /** January 1st of the schedule's year. */
+  firstDate: CalendarDate;
+  /** December 31st of the schedule's year. */
+  lastDate: CalendarDate;
+  /** Number of challenge days each player gets: one per combination. */
+  turnsPerPlayer: number;
   /** One entry per day of the year, in date order. */
   days: readonly ScheduleDay<P>[];
   /** Total number of songs in the playlist at the end of the year. */
   playlistLength: number;
   /** The day for `date`, or `undefined` if it falls outside the schedule's year. */
   on(date: CalendarDate): ScheduleDay<P> | undefined;
+  /** Up to `count` days after `date`, not including it. */
+  after(date: CalendarDate, count: number): ScheduleDay<P>[];
+  /** The days with the same range and rule, one per player, in date order. */
+  withCombination(combination: Combination): ChallengeDay<P>[];
+  /** Turns played and remaining for each player, as of the end of `date`. */
+  progress(date: CalendarDate): PlayerProgress<P>[];
 }
 
 /**
@@ -120,14 +148,15 @@ export function createSchedule<P extends string>(
     const turn = index - 1;
     const { player, combinations: playerCombinations } =
       turns[turn % players.length];
-    const combination = playerCombinations[Math.floor(turn / players.length)];
+    const playerTurn = Math.floor(turn / players.length);
 
     days.push({
       kind: "challenge",
       date,
       dayOfYear: index,
       player,
-      ...combination,
+      turn: playerTurn + 1,
+      ...playerCombinations[playerTurn],
       playlistPositions: takePositions(1),
     });
   }
@@ -135,6 +164,10 @@ export function createSchedule<P extends string>(
   return {
     year,
     seed,
+    players,
+    firstDate: days[0].date,
+    lastDate: days[totalDays - 1].date,
+    turnsPerPlayer: combinations.length,
     days,
     playlistLength: nextPosition,
     on(date) {
@@ -142,7 +175,38 @@ export function createSchedule<P extends string>(
         ? days[dayOfYear(date)]
         : undefined;
     },
+    after(date, count) {
+      const start = indexAfter(date);
+      return days.slice(start, start + Math.max(0, count));
+    },
+    withCombination({ range, rule }) {
+      return days.filter(
+        (day): day is ChallengeDay<P> =>
+          isChallengeDay(day) &&
+          day.range.id === range.id &&
+          day.rule.id === rule.id,
+      );
+    },
+    progress(date) {
+      const played = days.slice(0, indexAfter(date)).filter(isChallengeDay);
+      return players.map((player) => {
+        const count = played.filter((day) => day.player === player).length;
+        return {
+          player,
+          played: count,
+          remaining: combinations.length - count,
+        };
+      });
+    },
   };
+
+  /** Index of the first day after `date`, clamped to the year. */
+  function indexAfter(date: CalendarDate): number {
+    const dateYear = parseCalendarDate(date).year;
+    if (dateYear < year) return 0;
+    if (dateYear > year) return totalDays;
+    return dayOfYear(date) + 1;
+  }
 }
 
 function validateConfig<P extends string>({

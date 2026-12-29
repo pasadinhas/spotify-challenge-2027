@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { schedule, today } from "./schedule";
+import { resolveDay, schedule, today } from "./schedule";
 
 describe("2027 schedule", () => {
   it("builds a valid schedule for 2027", () => {
@@ -35,5 +35,42 @@ describe("today", () => {
 
   it("returns undefined outside 2027", () => {
     expect(today(new Date("2026-12-31T12:00:00Z"))).toBeUndefined();
+  });
+});
+
+describe("resolveDay", () => {
+  const during2027 = new Date("2027-05-10T12:00:00Z");
+  const before2027 = new Date("2026-12-29T12:00:00Z");
+
+  it("uses the requested date when it is valid", () => {
+    expect(resolveDay("2027-03-14", during2027)).toEqual({
+      day: schedule.on("2027-03-14"),
+    });
+  });
+
+  it("falls back to today when no date is requested", () => {
+    expect(resolveDay(undefined, during2027).day.date).toBe("2027-05-10");
+  });
+
+  it("falls back to January 1st when today is outside 2027", () => {
+    expect(resolveDay(undefined, before2027).day.date).toBe("2027-01-01");
+  });
+
+  it("reports malformed and non-existent dates", () => {
+    expect(resolveDay("today", during2027)).toMatchObject({
+      day: { date: "2027-05-10" },
+      error: expect.stringMatching(/expected YYYY-MM-DD/),
+    });
+    expect(resolveDay("2027-02-29", during2027)).toMatchObject({
+      day: { date: "2027-05-10" },
+      error: expect.stringMatching(/no such day/),
+    });
+  });
+
+  it("reports dates outside 2027", () => {
+    expect(resolveDay("2028-01-01", during2027)).toEqual({
+      day: schedule.on("2027-05-10"),
+      error: "2028-01-01 is outside 2027",
+    });
   });
 });

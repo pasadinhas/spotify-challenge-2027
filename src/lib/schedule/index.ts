@@ -1,4 +1,5 @@
 export {
+  addDays,
   type CalendarDate,
   calendarDateInTimeZone,
   dayOfYear,
@@ -9,6 +10,8 @@ export {
   type Combination,
   createSchedule,
   type FreeDay,
+  isChallengeDay,
+  type PlayerProgress,
   type Rule,
   type Schedule,
   type ScheduleConfig,

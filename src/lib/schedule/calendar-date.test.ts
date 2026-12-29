@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addDays,
   calendarDateFromDayOfYear,
   calendarDateInTimeZone,
   dayOfYear,
@@ -100,5 +101,19 @@ describe("calendarDateInTimeZone", () => {
     expect(() => calendarDateInTimeZone(instant, "Mars/Olympus")).toThrow(
       RangeError,
     );
+  });
+});
+
+describe("addDays", () => {
+  it.each([
+    ["2027-03-14", 1, "2027-03-15"],
+    ["2027-03-14", -1, "2027-03-13"],
+    ["2027-02-28", 1, "2027-03-01"],
+    ["2028-02-28", 1, "2028-02-29"],
+    ["2027-12-31", 1, "2028-01-01"],
+    ["2027-01-01", -1, "2026-12-31"],
+    ["2027-01-01", 364, "2027-12-31"],
+  ])("%s + %i = %s", (date, days, expected) => {
+    expect(addDays(date, days)).toBe(expected);
   });
 });

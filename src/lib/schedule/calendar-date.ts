@@ -82,6 +82,17 @@ export function calendarDateFromDayOfYear(
   });
 }
 
+/** The date `days` after `date` (or before, if negative). */
+export function addDays(date: CalendarDate, days: number): CalendarDate {
+  const { year, month, day } = parseCalendarDate(date);
+  const utc = new Date(Date.UTC(year, month - 1, day + days));
+  return formatCalendarDate({
+    year: utc.getUTCFullYear(),
+    month: utc.getUTCMonth() + 1,
+    day: utc.getUTCDate(),
+  });
+}
+
 /**
  * The calendar date that `instant` falls on in `timeZone`
  * (an IANA name such as `"Europe/Lisbon"`).
