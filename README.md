@@ -36,6 +36,9 @@ Then open <http://localhost:3000>.
 | `pnpm start`  | Serve the production build                |
 | `pnpm lint`   | Check linting and formatting with Biome   |
 | `pnpm format` | Fix formatting with Biome                 |
+| `pnpm test`   | Run the tests once with Vitest            |
+| `pnpm test:watch` | Run the tests in watch mode           |
+| `pnpm typecheck` | Type-check the project with `tsc`      |
 
 ## Project structure
 
