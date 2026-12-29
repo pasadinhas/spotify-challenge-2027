@@ -1,8 +1,151 @@
 # spotify-challenge-2027
 
-A web app built on the [Spotify Web API](https://developer.spotify.com/documentation/web-api).
+A yearly music challenge for three players: Carlos, Daniel and Miguel. Each
+day, one of them adds a song to a shared Spotify playlist. A "slot machine"
+picks the rules for the song: a time range (when it was released) and a rule
+(e.g. "female vocals").
 
-> **Status:** early setup. The project skeleton is in place; the Spotify integration is not built yet.
+> **Status:** work in progress. The schedule, the Spotify integration and a
+> plain day page work. The 11 rules are still placeholders, and the app uses
+> the 2025 playlist as sample data until the 2027 one exists.
+
+## How the challenge works
+
+- There are 11 time ranges and 11 rules, so 121 combinations. Each player
+  gets every combination exactly once: 3 × 121 = 363 days.
+- Players take turns in order (Carlos, Daniel, Miguel), starting on
+  January 2nd and ending on December 30th.
+- January 1st and December 31st are free days: everyone adds a song of their
+  choice.
+- The order is a deterministic shuffle from a fixed seed, so there's no
+  database. Every machine computes the same schedule.
+- The day page shows today's combination and who else gets it. Earlier turns
+  show their songs; later ones stay hidden as "???". Future dates can't be
+  viewed.
+- "Today" is decided in Lisbon time.
+
+## Requirements
+
+- Node.js 26 (see `.nvmrc`)
+- pnpm 12 (`brew install pnpm`)
+- A Spotify app from the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard),
+  for its client ID and secret. The app owner needs Spotify Premium.
+
+## Getting started
+
+1. Install dependencies:
+
+   ```sh
+   pnpm install
+   ```
+
+2. Create your env file from the example:
+
+   ```sh
+   cp .env.example .env.local
+   ```
+
+3. Fill in `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` in `.env.local`.
+   You'll find them in your app's settings in the Spotify Developer Dashboard.
+
+4. Start the dev server:
+
+   ```sh
+   pnpm dev
+   ```
+
+5. Open <http://localhost:3000>.
+
+`.env.local` is ignored by git. Never commit real credentials.
+
+## Environment variables
+
+Next.js loads these from `.env.local`. None of them are exposed to the
+browser.
+
+| Variable                | Required | What it's for                                                         |
+| ----------------------- | -------- | --------------------------------------------------------------------- |
+| `SPOTIFY_CLIENT_ID`     | Yes      | Spotify app client ID                                                 |
+| `SPOTIFY_CLIENT_SECRET` | Yes      | Spotify app client secret                                             |
+| `CHALLENGE_TODAY`       | No       | Pretend today is this date (`YYYY-MM-DD`), e.g. `2027-07-01`. For testing. |
+
+If the Spotify variables are missing, the page still works but shows no
+songs, and `/api/playlist` returns an error.
+
+## Routes
+
+| Route                | What it shows                                                            |
+| -------------------- | ------------------------------------------------------------------------ |
+| `/`                  | The day page. Use `?date=2027-03-12` to view an earlier day.             |
+| `/debug`             | The full schedule, with any date viewable, progress and upcoming days.  |
+| `/api/playlist`      | The challenge playlist and all its tracks, as JSON.                      |
+
+## Testing with other dates
+
+Before the challenge starts, the app runs in **preview mode**: during 2026 it
+treats today as the same day in 2027, so you can browse days and songs. It
+switches itself off on January 1st 2027 (`PREVIEW_PREVIOUS_YEAR` in
+`src/challenge/schedule.ts`).
+
+To pretend it's a specific day, set `CHALLENGE_TODAY` in `.env.local`:
+
+```sh
+CHALLENGE_TODAY=2027-07-01
+```
+
+Remove the line to go back to the real date. Restart `pnpm dev` if it doesn't
+pick up the change.
+
+## Configuration
+
+The challenge setup lives in `src/challenge/`:
+
+| File             | What it holds                                         |
+| ---------------- | ----------------------------------------------------- |
+| `players.ts`     | Players, in turn order                                |
+| `time-ranges.ts` | The 11 time ranges                                    |
+| `rules.ts`       | The 11 rules (placeholders for now)                   |
+| `playlist.ts`    | The Spotify playlist ID (must be a public playlist)   |
+| `schedule.ts`    | Year, seed, time zone and preview mode                |
+
+Changing the seed, the players, or the number, order or `id`s of the ranges
+and rules reshuffles the whole year. Renaming them (`name`, `label`,
+`description`) is safe. Don't reshuffle once the challenge has started. A
+snapshot test (`src/challenge/__snapshots__/`) fails if the order changes, so
+it can't happen by accident.
+
+Songs are matched to days by playlist position: the first three songs belong
+to January 1st, the fourth to January 2nd, and so on. Songs must be added in
+order.
+
+## Project structure
+
+```
+src/
+  app/                 Routes: the day page, /debug and /api/playlist
+  challenge/           The 2027 setup and app logic (day view, current date)
+  components/day/      Components for the day page
+  components/ui/       shadcn/ui components
+  lib/schedule/        Generic scheduling: dates, seeded shuffle, schedule
+  lib/spotify/         Spotify Web API client
+public/                Static assets
+```
+
+`src/lib/` has no knowledge of this year's challenge. `src/challenge/`
+configures it and adds the rules specific to this app.
+
+## Scripts
+
+| Command           | What it does                            |
+| ----------------- | --------------------------------------- |
+| `pnpm dev`        | Start the dev server                    |
+| `pnpm build`      | Build for production                    |
+| `pnpm start`      | Serve the production build              |
+| `pnpm lint`       | Check linting and formatting with Biome |
+| `pnpm format`     | Fix formatting with Biome               |
+| `pnpm test`       | Run the tests once with Vitest          |
+| `pnpm test:watch` | Run the tests in watch mode             |
+| `pnpm typecheck`  | Type-check the project with `tsc`       |
 
 ## Tech stack
 
@@ -10,58 +153,10 @@ A web app built on the [Spotify Web API](https://developer.spotify.com/documenta
 - [TypeScript](https://www.typescriptlang.org) in strict mode
 - [Tailwind CSS v4](https://tailwindcss.com), configured in `src/app/globals.css`
 - [shadcn/ui](https://ui.shadcn.com) components in `src/components/ui`
+  (add more with `pnpm dlx shadcn@latest add <component>`)
 - [Biome](https://biomejs.dev) for linting and formatting
+- [Vitest](https://vitest.dev) for tests
 - [pnpm](https://pnpm.io) as the package manager
-
-## Requirements
-
-- Node.js 26 (see `.nvmrc`)
-- pnpm 12 (`brew install pnpm`)
-
-## Getting started
-
-```sh
-pnpm install
-pnpm dev
-```
-
-Then open <http://localhost:3000>.
-
-## Scripts
-
-| Command       | What it does                              |
-| ------------- | ----------------------------------------- |
-| `pnpm dev`    | Start the dev server                      |
-| `pnpm build`  | Build for production                      |
-| `pnpm start`  | Serve the production build                |
-| `pnpm lint`   | Check linting and formatting with Biome   |
-| `pnpm format` | Fix formatting with Biome                 |
-| `pnpm test`   | Run the tests once with Vitest            |
-| `pnpm test:watch` | Run the tests in watch mode           |
-| `pnpm typecheck` | Type-check the project with `tsc`      |
-
-## Project structure
-
-```
-src/
-  app/              Routes, layouts and global styles (App Router)
-  components/ui/    shadcn/ui components
-  lib/              Shared helpers
-public/             Static assets
-```
-
-## Adding UI components
-
-```sh
-pnpm dlx shadcn@latest add <component>
-```
-
-Components are copied into `src/components/ui` and can be edited freely.
-
-## Environment variables
-
-Secrets go in `.env.local`, which is ignored by git. Never commit Spotify credentials.
-Spotify app credentials come from the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard).
 
 ## License
 
