@@ -7,7 +7,6 @@ import { DateNav } from "@/components/day/date-nav";
 import { formatFullDate } from "@/components/day/format";
 import { SlotMachine } from "@/components/day/slot-machine";
 import { SongCard } from "@/components/day/song-card";
-import { type Playlist, SpotifyError } from "@/lib/spotify";
 
 export default function Page(props: PageProps<"/">) {
   return (
@@ -35,12 +34,13 @@ async function Day({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   // Render on every request, so "today" is the real current date.
   await connection();
 
-  const { playlist, playlistError } = await loadPlaylist();
+  const result = await getChallengePlaylist();
   const view = getDayView(
     Array.isArray(date) ? date[0] : date,
     currentDate(),
-    playlist,
+    result.ok ? result.playlist : undefined,
   );
+  const playlistError = result.ok ? null : result.error;
 
   if (view.kind === "not-started") {
     return (
@@ -77,19 +77,4 @@ async function Day({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       </section>
     </>
   );
-}
-
-async function loadPlaylist(): Promise<{
-  playlist?: Playlist;
-  playlistError?: string;
-}> {
-  try {
-    return { playlist: await getChallengePlaylist() };
-  } catch (error) {
-    console.error("Loading the playlist failed:", error);
-    return {
-      playlistError:
-        error instanceof SpotifyError ? error.message : "unexpected error",
-    };
-  }
 }
