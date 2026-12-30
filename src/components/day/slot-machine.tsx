@@ -1,15 +1,14 @@
 "use client";
 
-import { useAnimate } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { Slots } from "@/challenge/day-view";
 import { RULES } from "@/challenge/rules";
 import { TIME_RANGES } from "@/challenge/time-ranges";
+import { Lever } from "./lever";
 
 const spinTime = 2800;
 
 export function SlotMachine({ date, slots }: { date: string; slots: Slots }) {
-  const [scope, animate] = useAnimate();
   const [spinning, setSpinning] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [preview, setPreview] = useState({ timeRange: "???", rule: "???" });
@@ -29,7 +28,6 @@ export function SlotMachine({ date, slots }: { date: string; slots: Slots }) {
 
     setSpinning(true);
     setRevealed(false);
-    void pullLever();
     intervalRef.current = setInterval(() => {
       setPreview({
         timeRange:
@@ -46,29 +44,10 @@ export function SlotMachine({ date, slots }: { date: string; slots: Slots }) {
     }, spinTime);
   }
 
-  async function pullLever() {
-    await animate(
-      ".lever-arm",
-      { rotateX: -58 },
-      { type: "spring", stiffness: 45, damping: 18, mass: 1.4 },
-    );
-    if (!scope.current) return;
-
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    if (!scope.current) return;
-
-    await animate(
-      ".lever-arm",
-      { rotateX: 0 },
-      { type: "spring", stiffness: 80, damping: 17, mass: 1.2 },
-    );
-  }
-
   const visible = revealed || spinning;
 
   return (
     <figure
-      ref={scope}
       aria-label={`Daily challenge slot machine for ${date}`}
       className="flex flex-col items-center gap-5"
     >
@@ -136,39 +115,5 @@ function Reel({
         {value}
       </span>
     </div>
-  );
-}
-
-function Lever({
-  spinning,
-  revealed,
-  onSpin,
-}: {
-  spinning: boolean;
-  revealed: boolean;
-  onSpin: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onSpin}
-      disabled={spinning}
-      aria-label={spinning ? "Slot machine is spinning" : "Pull lever to spin"}
-      className="group flex w-20 flex-col items-center justify-center gap-4 rounded-2xl p-2 text-center transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-70 sm:w-28"
-    >
-      <span
-        aria-hidden
-        className="lever-frame relative flex h-24 w-16 items-end justify-center"
-      >
-        <span className="absolute bottom-0 z-0 h-5 w-14 rounded-full border border-white/15 bg-muted shadow-lg" />
-        <span className="lever-arm origin-bottom absolute bottom-3 left-1/2 z-20 h-18 w-2 -translate-x-1/2 rounded-full bg-linear-to-b from-white/80 to-white/25 shadow-md">
-          <span className="lever-ball absolute -top-3 left-1/2 size-8 -translate-x-1/2 rounded-full transition-[filter,scale] group-hover:brightness-110 group-hover:scale-105" />
-        </span>
-        <span className="absolute bottom-1 left-1/2 z-30 size-4 -translate-x-1/2 rounded-full border-2 border-white/40 bg-muted shadow-inner" />
-      </span>
-      <span className="rounded-full bg-primary px-3 py-2 text-[10px] leading-tight font-black tracking-[0.12em] text-primary-foreground uppercase shadow-lg transition-colors group-hover:bg-red-400 sm:px-4 sm:text-xs">
-        {spinning ? "Rolling…" : revealed ? "Spin again" : "Pull to spin"}
-      </span>
-    </button>
   );
 }
