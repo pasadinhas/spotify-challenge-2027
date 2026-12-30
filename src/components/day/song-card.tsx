@@ -6,7 +6,7 @@ import { formatDayMonth } from "./format";
 export function SongCard({ card }: { card: DayCard }) {
   if (card.kind === "hidden") {
     return (
-      <article className="flex flex-col gap-1">
+      <article className="flex flex-col gap-1 opacity-65">
         <CardHeader title="???" when="???" />
         <EmptySlot text="Someone gets this one later in the year" />
       </article>
@@ -23,7 +23,7 @@ export function SongCard({ card }: { card: DayCard }) {
       aria-current={card.isSelected ? "date" : undefined}
       className={
         card.isSelected
-          ? "-mx-3 flex flex-col gap-1 rounded-2xl border border-dashed border-green-600 bg-green-50 px-3 pt-2 pb-3 dark:bg-green-950"
+          ? "-mx-3 flex flex-col gap-1 rounded-2xl border border-orange-400/70 bg-orange-400/10 px-3 pt-2 pb-3"
           : "flex flex-col gap-1"
       }
     >
@@ -40,7 +40,7 @@ export function SongCard({ card }: { card: DayCard }) {
 function CardHeader({ title, when }: { title: string; when: string }) {
   return (
     <header className="flex items-baseline justify-between px-1">
-      <h3 className="text-lg font-medium">{title}</h3>
+      <h3 className="text-lg font-semibold">{title}</h3>
       <span className="text-xs text-muted-foreground">{when}</span>
     </header>
   );
@@ -52,7 +52,7 @@ function TrackRow({ track }: { track: Track }) {
       href={track.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center gap-4 rounded-2xl border-2 border-foreground bg-background p-3 hover:bg-muted"
+      className="flex items-center gap-4 rounded-2xl border border-white/10 bg-card p-3 transition-colors hover:border-white/20 hover:bg-muted"
     >
       {track.imageUrl ? (
         <Image
@@ -60,10 +60,10 @@ function TrackRow({ track }: { track: Track }) {
           alt=""
           width={80}
           height={80}
-          className="size-20 shrink-0 rounded-xl border-2 border-foreground object-cover"
+          className="size-20 shrink-0 rounded-xl border border-white/10 object-cover"
         />
       ) : (
-        <div className="size-20 shrink-0 rounded-xl border-2 border-foreground" />
+        <div className="size-20 shrink-0 rounded-xl border border-white/10 bg-white/5" />
       )}
       <div className="flex min-w-0 flex-col">
         <span className="truncate">{track.artists.join(", ")}</span>
@@ -80,7 +80,7 @@ function TrackRow({ track }: { track: Track }) {
 
 function EmptySlot({ text }: { text: string }) {
   return (
-    <div className="flex h-[108px] items-center justify-center rounded-2xl border-2 border-dashed border-foreground/60 text-sm text-muted-foreground">
+    <div className="flex h-27 items-center justify-center rounded-2xl border border-dashed border-white/20 bg-white/2 px-4 text-center text-sm text-muted-foreground">
       {text}
     </div>
   );

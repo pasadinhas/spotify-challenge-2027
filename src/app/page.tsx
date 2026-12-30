@@ -11,7 +11,18 @@ import { type Playlist, SpotifyError } from "@/lib/spotify";
 
 export default function Page(props: PageProps<"/">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col gap-10 px-6 py-10">
+    <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-8 px-5 py-8 sm:px-8 sm:py-12">
+      <header className="flex flex-col items-center gap-3 text-center">
+        <p className="rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-bold tracking-[0.24em] text-white/60 uppercase">
+          A year of music · 2027
+        </p>
+        <h1 className="text-4xl font-black tracking-tight sm:text-6xl">
+          Spotify <span className="text-primary">Challenge</span>
+        </h1>
+        <p className="max-w-lg text-sm text-muted-foreground sm:text-base">
+          One song a day. Pull the lever to reveal today’s time range and rule.
+        </p>
+      </header>
       <Suspense fallback={<p className="text-center">Loading…</p>}>
         <Day searchParams={props.searchParams} />
       </Suspense>
@@ -47,7 +58,11 @@ async function Day({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           {view.error}. Showing {formatFullDate(view.day.date)} instead.
         </p>
       )}
-      <SlotMachine slots={view.slots} />
+      <SlotMachine
+        key={view.day.date}
+        date={view.day.date}
+        slots={view.slots}
+      />
       <section aria-label="Songs" className="flex flex-col gap-5">
         {playlistError && (
           <p role="alert" className="text-sm text-destructive">
