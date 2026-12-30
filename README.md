@@ -79,6 +79,7 @@ songs, and `/api/playlist` returns an error.
 | `/`                  | The day page. Use `?date=2027-03-12` to view an earlier day.             |
 | `/debug`             | The full schedule, with any date viewable, progress and upcoming days.  |
 | `/api/playlist`      | The challenge playlist and all its tracks, as JSON.                      |
+| `/api/health`        | `{"status":"ok"}`, for the Docker healthcheck.                           |
 
 ## Testing with other dates
 
@@ -95,6 +96,52 @@ CHALLENGE_TODAY=2027-07-01
 
 Remove the line to go back to the real date. Restart `pnpm dev` if it doesn't
 pick up the change.
+
+## Deploying with Docker
+
+The app runs as a single container. There's no database: the schedule is
+computed in code and the playlist is cached in memory for about a minute.
+
+1. On the server, create the env file from the example and fill in the
+   Spotify credentials:
+
+   ```sh
+   cp .env.production.example .env.production
+   ```
+
+2. Build and start the container:
+
+   ```sh
+   docker compose up -d --build
+   ```
+
+3. Check it's up. The container should report `healthy`:
+
+   ```sh
+   docker compose ps
+   curl http://127.0.0.1:3000/api/health
+   ```
+
+4. Point your Cloudflare Tunnel at `http://localhost:3000`.
+
+The app only listens on `127.0.0.1`, so it isn't reachable from your network
+directly, only through the tunnel. To use a different host port, set
+`APP_PORT`, e.g. `APP_PORT=3100 docker compose up -d`.
+
+To deploy a new version:
+
+```sh
+git pull && docker compose up -d --build
+```
+
+Notes:
+
+- Build on the machine that runs it. The image is built for that machine's
+  CPU (e.g. `arm64` on Apple silicon).
+- The image never contains `.env*` files (see `.dockerignore`). Credentials
+  are passed when the container starts.
+- Don't set `CHALLENGE_TODAY` in `.env.production`.
+- `docker compose logs -f` shows the server logs, including Spotify errors.
 
 ## Configuration
 

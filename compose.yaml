@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    image: spotify-challenge-2027
+    restart: unless-stopped
+    # Spotify credentials. Copy .env.production.example to .env.production.
+    env_file: .env.production
+    ports:
+      # Only reachable from the Mac itself; cloudflared on the host forwards
+      # public traffic here. Change the host port with APP_PORT.
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    init: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
