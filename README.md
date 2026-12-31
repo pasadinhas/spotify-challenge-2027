@@ -5,9 +5,8 @@ day, one of them adds a song to a shared Spotify playlist. A "slot machine"
 picks the rules for the song: a time range (when it was released) and a rule
 (e.g. "female vocals").
 
-> **Status:** work in progress. The schedule, the Spotify integration and the
-> day page work. The app uses the 2025 playlist as sample data until the 2027
-> one exists.
+> **Status:** ready for 2027. The schedule, the Spotify integration and the
+> day page work.
 
 ## How the challenge works
 
