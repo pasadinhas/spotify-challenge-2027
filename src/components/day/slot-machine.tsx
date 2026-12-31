@@ -71,16 +71,6 @@ export function SlotMachine({ date, slots }: { date: string; slots: Slots }) {
           </div>
           <Lever spinning={spinning} onSpin={spin} revealed={revealed} />
         </div>
-
-        <div className="mt-5 flex flex-col items-center gap-2 text-center">
-          <span className="flex items-center gap-2 rounded-full bg-black/30 px-3 py-1.5 text-[10px] font-bold tracking-[0.16em] text-white/55 uppercase">
-            <span
-              aria-hidden
-              className={`size-2 rounded-full ${spinning ? "animate-pulse bg-orange-400" : revealed ? "bg-lime-400" : "bg-white/25"}`}
-            />
-            {spinning ? "Spinning" : revealed ? "Locked in" : "Ready"}
-          </span>
-        </div>
       </div>
     </figure>
   );
