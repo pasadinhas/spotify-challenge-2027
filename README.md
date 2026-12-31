@@ -76,7 +76,7 @@ songs, and `/api/playlist` returns an error.
 | Route                | What it shows                                                            |
 | -------------------- | ------------------------------------------------------------------------ |
 | `/`                  | The day page. Use `?date=2027-03-12` to view an earlier day.             |
-| `/debug`             | The full schedule, with any date viewable, progress and upcoming days.  |
+| `/debug`             | The full schedule, with any date viewable, progress and upcoming days. Development only: 404 in production, so it can't spoil future days. |
 | `/api/playlist`      | The challenge playlist and all its tracks, as JSON.                      |
 | `/api/health`        | `{"status":"ok"}`, for the Docker healthcheck.                           |
 

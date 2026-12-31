@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Player } from "@/challenge/players";
@@ -16,6 +17,10 @@ const FIRST_DAY = schedule.firstDate;
 const LAST_DAY = schedule.lastDate;
 
 export default function Page(props: PageProps<"/debug">) {
+  // Shows the whole year, future combinations included, so it would spoil
+  // the challenge on the live site. Development only.
+  if (process.env.NODE_ENV === "production") notFound();
+
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-8 p-6 font-mono text-sm">
       <header className="flex flex-col gap-1">
