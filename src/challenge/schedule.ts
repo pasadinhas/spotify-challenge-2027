@@ -16,7 +16,7 @@ export const TIME_ZONE = "Europe/Lisbon";
  * Changing the seed reshuffles the whole year.
  * Don't change it once the challenge has started.
  */
-export const SEED = 2027;
+export const SEED = 386038188;
 
 export const schedule = createSchedule<Player>({
   year: 2027,
