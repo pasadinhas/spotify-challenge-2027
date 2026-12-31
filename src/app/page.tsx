@@ -4,8 +4,8 @@ import { getDayView } from "@/challenge/day-view";
 import { currentDate, schedule } from "@/challenge/schedule";
 import { getChallengePlaylist } from "@/challenge/spotify";
 import { DateNav } from "@/components/day/date-nav";
+import { DayReveal } from "@/components/day/day-reveal";
 import { formatFullDate } from "@/components/day/format";
-import { SlotMachine } from "@/components/day/slot-machine";
 import { SongCard } from "@/components/day/song-card";
 
 export default function Page(props: PageProps<"/">) {
@@ -53,23 +53,25 @@ async function Day({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           {view.error}. Showing {formatFullDate(view.day.date)} instead.
         </p>
       )}
-      <SlotMachine
+      {playlistError && (
+        <p role="alert" className="text-sm text-destructive">
+          Couldn't load the playlist: {playlistError}
+        </p>
+      )}
+      <DayReveal
         key={view.day.date}
         date={view.day.date}
         slots={view.slots}
-      />
-      <section aria-label="Songs" className="flex flex-col gap-5">
-        {playlistError && (
-          <p role="alert" className="text-sm text-destructive">
-            Couldn't load the playlist: {playlistError}
-          </p>
-        )}
-        {view.cards.map((card, i) => (
-          // Cards never reorder, and hidden ones have no other identity.
-          // biome-ignore lint/suspicious/noArrayIndexKey: stable order
-          <SongCard key={i} card={card} />
-        ))}
-      </section>
+        revealed={view.revealed}
+      >
+        <section aria-label="Songs" className="flex flex-col gap-5">
+          {view.cards.map((card, i) => (
+            // Cards never reorder, and hidden ones have no other identity.
+            // biome-ignore lint/suspicious/noArrayIndexKey: stable order
+            <SongCard key={i} card={card} />
+          ))}
+        </section>
+      </DayReveal>
     </>
   );
 }

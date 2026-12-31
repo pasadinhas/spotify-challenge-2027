@@ -170,6 +170,45 @@ describe("getDayView", () => {
     });
   });
 
+  describe("revealed", () => {
+    it("is true for days before today", () => {
+      expect(dayView(first.date, second.date).revealed).toBe(true);
+    });
+
+    it("is true for days before today even if their song is missing", () => {
+      const view = dayView(first.date, second.date, playlistWith(0));
+      expect(view.revealed).toBe(true);
+    });
+
+    it("is true for today once its song is in the playlist", () => {
+      expect(dayView(second.date, second.date).revealed).toBe(true);
+    });
+
+    it("is false for today before its song is added", () => {
+      const playlist = playlistWith(second.playlistPositions[0]);
+      expect(dayView(second.date, second.date, playlist).revealed).toBe(false);
+    });
+
+    it("is false for today when the playlist couldn't be loaded", () => {
+      const view = getDayView(second.date, second.date, undefined);
+      expect(view.kind === "day" && view.revealed).toBe(false);
+    });
+
+    it("is true on a free day once any of its songs is added", () => {
+      expect(dayView(undefined, "2027-12-31", playlistWith(366)).revealed).toBe(
+        false,
+      );
+      expect(dayView(undefined, "2027-12-31", playlistWith(367)).revealed).toBe(
+        true,
+      );
+    });
+
+    it("is true for every day once the year is over", () => {
+      const playlist = playlistWith(0);
+      expect(dayView(undefined, "2028-02-01", playlist).revealed).toBe(true);
+    });
+  });
+
   describe("free days", () => {
     it("uses fixed text on the slots", () => {
       expect(dayView("2027-01-01", "2027-03-12").slots).toEqual(FREE_DAY_SLOTS);

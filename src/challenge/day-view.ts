@@ -60,6 +60,13 @@ export type DayView =
       next: CalendarDate | null;
       slots: Slots;
       cards: DayCard[];
+      /**
+       * The day is in the past, or its song is already in the playlist: the
+       * slot machine shows its result and the songs show, without spinning.
+       * Otherwise both wait until the slot machine is spun, so nothing
+       * spoils it.
+       */
+      revealed: boolean;
     };
 
 export const FREE_DAY_SLOTS: Slots = {
@@ -116,6 +123,11 @@ export function getDayView(
     };
   }
 
+  // On free days any of the three songs counts.
+  const songAdded = cards.some(
+    (card) => card.kind !== "hidden" && card.isSelected && card.track !== null,
+  );
+
   return {
     kind: "day",
     day,
@@ -128,6 +140,7 @@ export function getDayView(
         ? FREE_DAY_SLOTS
         : { range: day.range, rule: day.rule },
     cards,
+    revealed: date < today || songAdded,
   };
 }
 

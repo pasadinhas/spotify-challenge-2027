@@ -12,13 +12,31 @@ const RULE_STOPS_AT = 2600;
 
 type Locked = { range: boolean; rule: boolean };
 const UNLOCKED: Locked = { range: false, rule: false };
+const ALL_LOCKED: Locked = { range: true, rule: true };
 
-export function SlotMachine({ date, slots }: { date: string; slots: Slots }) {
+export function SlotMachine({
+  date,
+  slots,
+  initiallyRevealed = false,
+  onRevealed,
+}: {
+  date: string;
+  slots: Slots;
+  /** Start with both reels already showing `slots`, without spinning. */
+  initiallyRevealed?: boolean;
+  /** Called when both reels have stopped. */
+  onRevealed?: () => void;
+}) {
+  const initialLock = initiallyRevealed ? ALL_LOCKED : UNLOCKED;
   const [spinning, setSpinning] = useState(false);
-  const [locked, setLocked] = useState<Locked>(UNLOCKED);
-  const [preview, setPreview] = useState({ timeRange: "???", rule: "???" });
+  const [locked, setLocked] = useState<Locked>(initialLock);
+  const [preview, setPreview] = useState(
+    initiallyRevealed
+      ? { timeRange: slots.range, rule: slots.rule }
+      : { timeRange: "???", rule: "???" },
+  );
   // The interval reads this, so a stopped reel stays put while the other spins.
-  const lockedRef = useRef<Locked>(UNLOCKED);
+  const lockedRef = useRef<Locked>(initialLock);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -58,9 +76,10 @@ export function SlotMachine({ date, slots }: { date: string; slots: Slots }) {
       }, RANGE_STOPS_AT),
       setTimeout(() => {
         if (intervalRef.current) clearInterval(intervalRef.current);
-        lock({ range: true, rule: true });
+        lock(ALL_LOCKED);
         setPreview({ timeRange: slots.range, rule: slots.rule });
         setSpinning(false);
+        onRevealed?.();
       }, RULE_STOPS_AT),
     ];
   }
