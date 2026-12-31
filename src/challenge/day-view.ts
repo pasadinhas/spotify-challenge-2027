@@ -11,8 +11,8 @@ import { schedule } from "./schedule";
 
 /** What the slot machine shows. */
 export interface Slots {
-  top: string;
-  bottom: string;
+  range: string;
+  rule: string;
 }
 
 interface VisibleCard {
@@ -63,8 +63,8 @@ export type DayView =
     };
 
 export const FREE_DAY_SLOTS: Slots = {
-  top: "Free day",
-  bottom: "Any song you like",
+  range: "Free day",
+  rule: "Any song you like",
 };
 
 /**
@@ -126,10 +126,7 @@ export function getDayView(
     slots:
       day.kind === "free"
         ? FREE_DAY_SLOTS
-        : {
-            top: day.range.label,
-            bottom: day.rule.name,
-          },
+        : { range: day.range, rule: day.rule },
     cards,
   };
 }

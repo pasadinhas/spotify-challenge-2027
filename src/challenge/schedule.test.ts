@@ -21,13 +21,14 @@ describe("2027 schedule", () => {
   });
 
   it("matches the committed snapshot", () => {
-    // Fails if anything changes the order of the year (seed, players,
-    // ranges, rules, or the shuffle itself). Only update the snapshot
-    // on purpose, and never after the challenge has started.
+    // Fails if anything changes the order of the year (seed, players, or the
+    // number or order of ranges and rules), or renames a range or rule.
+    // Only update the snapshot on purpose (`pnpm test -u`), and check the
+    // diff only changes text, never the order, once the challenge has started.
     const summary = schedule.days.map((day) =>
       day.kind === "free"
         ? `${day.date} free`
-        : `${day.date} ${day.player} ${day.range.id} ${day.rule.id}`,
+        : `${day.date} ${day.player} ${day.range} | ${day.rule}`,
     );
     expect(summary).toMatchSnapshot();
   });

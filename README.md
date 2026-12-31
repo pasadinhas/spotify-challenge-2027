@@ -5,9 +5,9 @@ day, one of them adds a song to a shared Spotify playlist. A "slot machine"
 picks the rules for the song: a time range (when it was released) and a rule
 (e.g. "female vocals").
 
-> **Status:** work in progress. The schedule, the Spotify integration and a
-> plain day page work. The 11 rules are still placeholders, and the app uses
-> the 2025 playlist as sample data until the 2027 one exists.
+> **Status:** work in progress. The schedule, the Spotify integration and the
+> day page work. The app uses the 2025 playlist as sample data until the 2027
+> one exists.
 
 ## How the challenge works
 
@@ -151,15 +151,18 @@ The challenge setup lives in `src/challenge/`:
 | ---------------- | ----------------------------------------------------- |
 | `players.ts`     | Players, in turn order                                |
 | `time-ranges.ts` | The 11 time ranges                                    |
-| `rules.ts`       | The 11 rules (placeholders for now)                   |
+| `rules.ts`       | The 11 rules                                          |
 | `playlist.ts`    | The Spotify playlist ID (must be a public playlist)   |
 | `schedule.ts`    | Year, seed, time zone and preview mode                |
 
-Changing the seed, the players, or the number, order or `id`s of the ranges
-and rules reshuffles the whole year. Renaming them (`name`, `label`) is safe.
-Don't reshuffle once the challenge has started. A
-snapshot test (`src/challenge/__snapshots__/`) fails if the order changes, so
-it can't happen by accident.
+Time ranges and rules are plain lists of names. Changing the seed, the
+players, or the number or order of ranges and rules reshuffles the whole
+year. Don't do that once the challenge has started. Renaming a range or rule
+keeps the order and only changes its text.
+
+A snapshot test (`src/challenge/__snapshots__/`) records the whole year, so
+both reshuffles and renames make it fail. After a deliberate rename, run
+`pnpm test -u` and check the diff only changes text.
 
 Songs are matched to days by playlist position: the first three songs belong
 to January 1st, the fourth to January 2nd, and so on. Songs must be added in

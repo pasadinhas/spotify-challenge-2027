@@ -3,25 +3,14 @@ import {
   type ChallengeDay,
   createSchedule,
   isChallengeDay,
-  type Rule,
   type ScheduleConfig,
-  type TimeRange,
 } from "./schedule";
 
 const players = ["Ana", "Bruno", "Clara"] as const;
 type Player = (typeof players)[number];
 
-const ranges: TimeRange[] = Array.from({ length: 11 }, (_, i) => ({
-  id: `range-${i}`,
-  label: `Range ${i}`,
-  from: 1960 + i * 5,
-  to: 1964 + i * 5,
-}));
-
-const rules: Rule[] = Array.from({ length: 11 }, (_, i) => ({
-  id: `rule-${i}`,
-  name: `Rule ${i}`,
-}));
+const ranges = Array.from({ length: 11 }, (_, i) => `Range ${i}`);
+const rules = Array.from({ length: 11 }, (_, i) => `Rule ${i}`);
 
 const config: ScheduleConfig<Player> = {
   year: 2027,
@@ -35,8 +24,7 @@ const challengeDays = (
   days: ReturnType<typeof createSchedule<Player>>["days"],
 ) => days.filter((d): d is ChallengeDay<Player> => d.kind === "challenge");
 
-const combinationKey = (d: ChallengeDay<Player>) =>
-  `${d.range.id}/${d.rule.id}`;
+const combinationKey = (d: ChallengeDay<Player>) => `${d.range}/${d.rule}`;
 
 describe("createSchedule", () => {
   const schedule = createSchedule(config);
@@ -107,14 +95,14 @@ describe("createSchedule", () => {
     );
   });
 
-  it("keeps the schedule when rules and ranges are renamed", () => {
+  it("keeps the order when rules and ranges are renamed", () => {
     const renamed = createSchedule({
       ...config,
-      rules: rules.map((r) => ({ ...r, name: `${r.name}!` })),
-      ranges: ranges.map((r) => ({ ...r, label: `${r.label}!` })),
+      rules: rules.map((r) => `${r}!`),
+      ranges: ranges.map((r) => `${r}!`),
     });
     expect(challengeDays(renamed.days).map(combinationKey)).toEqual(
-      challengeDays(schedule.days).map(combinationKey),
+      challengeDays(schedule.days).map((d) => `${d.range}!/${d.rule}!`),
     );
   });
 });
@@ -141,8 +129,8 @@ describe("schedule.withCombination", () => {
     expect(days).toHaveLength(players.length);
     expect(new Set(days.map((d) => d.player))).toEqual(new Set(players));
     for (const d of days) {
-      expect(d.range.id).toBe(day.range.id);
-      expect(d.rule.id).toBe(day.rule.id);
+      expect(d.range).toBe(day.range);
+      expect(d.rule).toBe(day.rule);
     }
     expect(days).toContain(day);
   });
@@ -187,7 +175,7 @@ describe("config validation", () => {
     ).toThrow(/Duplicate entry "Ana" in players/);
     expect(() =>
       createSchedule({ ...config, rules: [...rules.slice(1), rules[1]] }),
-    ).toThrow(/Duplicate entry "rule-1" in rules/);
+    ).toThrow(/Duplicate entry "Rule 1" in rules/);
   });
 
   it("rejects empty lists", () => {

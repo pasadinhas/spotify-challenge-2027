@@ -7,18 +7,11 @@ import {
 } from "./calendar-date";
 import { createRandom, shuffle } from "./random";
 
-/** A range of release years, both ends inclusive. `null` means open-ended. */
-export interface TimeRange {
-  id: string;
-  label: string;
-  from: number | null;
-  to: number | null;
-}
+/** A time range's display name, e.g. `"1990–1994"`. */
+export type TimeRange = string;
 
-export interface Rule {
-  id: string;
-  name: string;
-}
+/** A rule's display name, e.g. `"Solo artist"`. */
+export type Rule = string;
 
 /** What the slot machine lands on: one time range and one rule. */
 export interface Combination {
@@ -104,8 +97,9 @@ export interface Schedule<P extends string> {
  * January 2nd to December 30th. January 1st and December 31st are free days.
  *
  * The result depends only on the config, so every machine computes the same
- * schedule. Renaming rules or ranges keeps the schedule; adding, removing or
- * reordering them, or changing the players, produces a different one.
+ * schedule. Changing the players, the seed, or the number or order of rules
+ * and ranges produces a different one. Renaming a rule or range keeps the
+ * order and only changes its text.
  */
 export function createSchedule<P extends string>(
   config: ScheduleConfig<P>,
@@ -181,9 +175,7 @@ export function createSchedule<P extends string>(
     withCombination({ range, rule }) {
       return days.filter(
         (day): day is ChallengeDay<P> =>
-          isChallengeDay(day) &&
-          day.range.id === range.id &&
-          day.rule.id === rule.id,
+          isChallengeDay(day) && day.range === range && day.rule === rule,
       );
     },
     progress(date) {
@@ -219,14 +211,8 @@ function validateConfig<P extends string>({
   }
 
   assertNonEmptyAndUnique("players", players);
-  assertNonEmptyAndUnique(
-    "ranges",
-    ranges.map((r) => r.id),
-  );
-  assertNonEmptyAndUnique(
-    "rules",
-    rules.map((r) => r.id),
-  );
+  assertNonEmptyAndUnique("ranges", ranges);
+  assertNonEmptyAndUnique("rules", rules);
 
   const challengeDays = daysInYear(year) - 2;
   const turns = players.length * ranges.length * rules.length;
@@ -238,11 +224,14 @@ function validateConfig<P extends string>({
   }
 }
 
-function assertNonEmptyAndUnique(name: string, ids: readonly string[]): void {
-  if (ids.length === 0) {
+function assertNonEmptyAndUnique(
+  name: string,
+  values: readonly string[],
+): void {
+  if (values.length === 0) {
     throw new RangeError(`At least one entry is required in ${name}`);
   }
-  const duplicate = ids.find((id, i) => ids.indexOf(id) !== i);
+  const duplicate = values.find((value, i) => values.indexOf(value) !== i);
   if (duplicate !== undefined) {
     throw new RangeError(`Duplicate entry "${duplicate}" in ${name}`);
   }

@@ -130,9 +130,9 @@ function DayDetails({ day }: { day: ScheduleDay<Player> }) {
             {day.player} (turn {day.turn} of {schedule.turnsPerPlayer})
           </dd>
           <dt>Time range</dt>
-          <dd>{day.range.label}</dd>
+          <dd>{day.range}</dd>
           <dt>Rule</dt>
-          <dd>{day.rule.name}</dd>
+          <dd>{day.rule}</dd>
           <dt>Playlist</dt>
           <dd>{formatPositions(day.playlistPositions)}</dd>
         </dl>
@@ -230,8 +230,8 @@ function DaysTable({
             : [
                 <DateLink key="date" date={d.date} />,
                 d.player,
-                d.range.label,
-                d.rule.name,
+                d.range,
+                d.rule,
                 formatPositions(d.playlistPositions),
               ],
       }))}

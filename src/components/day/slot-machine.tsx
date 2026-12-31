@@ -30,15 +30,14 @@ export function SlotMachine({ date, slots }: { date: string; slots: Slots }) {
     setRevealed(false);
     intervalRef.current = setInterval(() => {
       setPreview({
-        timeRange:
-          TIME_RANGES[Math.floor(Math.random() * TIME_RANGES.length)].label,
-        rule: RULES[Math.floor(Math.random() * RULES.length)].name,
+        timeRange: TIME_RANGES[Math.floor(Math.random() * TIME_RANGES.length)],
+        rule: RULES[Math.floor(Math.random() * RULES.length)],
       });
     }, 90);
 
     timeoutRef.current = setTimeout(() => {
       if (intervalRef.current) clearInterval(intervalRef.current);
-      setPreview({ timeRange: slots.top, rule: slots.bottom });
+      setPreview({ timeRange: slots.range, rule: slots.rule });
       setSpinning(false);
       setRevealed(true);
     }, spinTime);

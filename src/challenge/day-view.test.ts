@@ -104,8 +104,8 @@ describe("getDayView", () => {
     it("shows the combination on the slots", () => {
       const view = dayView(second.date, second.date);
       expect(view.slots).toEqual({
-        top: second.range.label,
-        bottom: second.rule.name,
+        range: second.range,
+        rule: second.rule,
       });
     });
 
