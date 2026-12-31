@@ -21,7 +21,6 @@ const ranges: TimeRange[] = Array.from({ length: 11 }, (_, i) => ({
 const rules: Rule[] = Array.from({ length: 11 }, (_, i) => ({
   id: `rule-${i}`,
   name: `Rule ${i}`,
-  description: `Description ${i}`,
 }));
 
 const config: ScheduleConfig<Player> = {
@@ -111,7 +110,7 @@ describe("createSchedule", () => {
   it("keeps the schedule when rules and ranges are renamed", () => {
     const renamed = createSchedule({
       ...config,
-      rules: rules.map((r) => ({ ...r, name: `${r.name}!`, description: "x" })),
+      rules: rules.map((r) => ({ ...r, name: `${r.name}!` })),
       ranges: ranges.map((r) => ({ ...r, label: `${r.label}!` })),
     });
     expect(challengeDays(renamed.days).map(combinationKey)).toEqual(

@@ -156,8 +156,8 @@ The challenge setup lives in `src/challenge/`:
 | `schedule.ts`    | Year, seed, time zone and preview mode                |
 
 Changing the seed, the players, or the number, order or `id`s of the ranges
-and rules reshuffles the whole year. Renaming them (`name`, `label`,
-`description`) is safe. Don't reshuffle once the challenge has started. A
+and rules reshuffles the whole year. Renaming them (`name`, `label`) is safe.
+Don't reshuffle once the challenge has started. A
 snapshot test (`src/challenge/__snapshots__/`) fails if the order changes, so
 it can't happen by accident.
 

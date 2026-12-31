@@ -18,7 +18,6 @@ export interface TimeRange {
 export interface Rule {
   id: string;
   name: string;
-  description: string;
 }
 
 /** What the slot machine lands on: one time range and one rule. */

@@ -80,11 +80,6 @@ export function SlotMachine({ date, slots }: { date: string; slots: Slots }) {
             />
             {spinning ? "Spinning" : revealed ? "Locked in" : "Ready"}
           </span>
-          {revealed && slots.description && (
-            <figcaption className="max-w-lg text-sm leading-relaxed text-white/45">
-              {slots.description}
-            </figcaption>
-          )}
         </div>
       </div>
     </figure>

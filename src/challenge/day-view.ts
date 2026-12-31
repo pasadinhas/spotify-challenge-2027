@@ -13,8 +13,6 @@ import { schedule } from "./schedule";
 export interface Slots {
   top: string;
   bottom: string;
-  /** Longer explanation of the rule, if any. */
-  description: string | null;
 }
 
 interface VisibleCard {
@@ -67,7 +65,6 @@ export type DayView =
 export const FREE_DAY_SLOTS: Slots = {
   top: "Free day",
   bottom: "Any song you like",
-  description: "Everyone adds a song of their choice.",
 };
 
 /**
@@ -132,7 +129,6 @@ export function getDayView(
         : {
             top: day.range.label,
             bottom: day.rule.name,
-            description: day.rule.description,
           },
     cards,
   };

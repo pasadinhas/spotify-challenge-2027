@@ -132,9 +132,7 @@ function DayDetails({ day }: { day: ScheduleDay<Player> }) {
           <dt>Time range</dt>
           <dd>{day.range.label}</dd>
           <dt>Rule</dt>
-          <dd>
-            {day.rule.name}: {day.rule.description}
-          </dd>
+          <dd>{day.rule.name}</dd>
           <dt>Playlist</dt>
           <dd>{formatPositions(day.playlistPositions)}</dd>
         </dl>
