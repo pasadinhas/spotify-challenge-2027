@@ -2,7 +2,6 @@ import {
   type CalendarDate,
   calendarDateInTimeZone,
   createSchedule,
-  formatCalendarDate,
   parseCalendarDate,
   type ScheduleDay,
 } from "@/lib/schedule";
@@ -28,22 +27,15 @@ export const schedule = createSchedule<Player>({
 });
 
 /**
- * Preview mode: during 2026, behave as if it were the same day in 2027, so
- * past days and their songs can be browsed before the challenge starts.
- * It switches itself off on January 1st 2027; remove it after that.
- */
-export const PREVIEW_PREVIOUS_YEAR = true;
-
-/**
- * Today's date for the challenge: the date in Lisbon, shifted into 2027
- * while preview mode applies.
+ * Today's date for the challenge: the date in Lisbon.
  *
  * For testing, set `CHALLENGE_TODAY=YYYY-MM-DD` in `.env.local` to pretend
- * it's that day instead.
+ * it's that day instead. Production builds ignore it, so the live site always
+ * uses the real date.
  */
 export function currentDate(now: Date = new Date()): CalendarDate {
   const override = process.env.CHALLENGE_TODAY;
-  if (override) {
+  if (override && process.env.NODE_ENV !== "production") {
     try {
       parseCalendarDate(override);
     } catch (e) {
@@ -52,13 +44,7 @@ export function currentDate(now: Date = new Date()): CalendarDate {
     return override;
   }
 
-  const date = calendarDateInTimeZone(now, TIME_ZONE);
-  const { year, month, day } = parseCalendarDate(date);
-  if (!PREVIEW_PREVIOUS_YEAR || year !== schedule.year - 1) return date;
-
-  // February 29th only exists in leap years.
-  const safeDay = month === 2 && day === 29 ? 28 : day;
-  return formatCalendarDate({ year: schedule.year, month, day: safeDay });
+  return calendarDateInTimeZone(now, TIME_ZONE);
 }
 
 /** Today's day in the schedule, or `undefined` outside 2027. */

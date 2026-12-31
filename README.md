@@ -66,7 +66,7 @@ browser.
 | ----------------------- | -------- | --------------------------------------------------------------------- |
 | `SPOTIFY_CLIENT_ID`     | Yes      | Spotify app client ID                                                 |
 | `SPOTIFY_CLIENT_SECRET` | Yes      | Spotify app client secret                                             |
-| `CHALLENGE_TODAY`       | No       | Pretend today is this date (`YYYY-MM-DD`), e.g. `2027-07-01`. For testing. |
+| `CHALLENGE_TODAY`       | No       | Pretend today is this date (`YYYY-MM-DD`), e.g. `2027-07-01`. Development only. |
 
 If the Spotify variables are missing, the page still works but shows no
 songs, and `/api/playlist` returns an error.
@@ -82,11 +82,6 @@ songs, and `/api/playlist` returns an error.
 
 ## Testing with other dates
 
-Before the challenge starts, the app runs in **preview mode**: during 2026 it
-treats today as the same day in 2027, so you can browse days and songs. It
-switches itself off on January 1st 2027 (`PREVIEW_PREVIOUS_YEAR` in
-`src/challenge/schedule.ts`).
-
 To pretend it's a specific day, set `CHALLENGE_TODAY` in `.env.local`:
 
 ```sh
@@ -95,6 +90,10 @@ CHALLENGE_TODAY=2027-07-01
 
 Remove the line to go back to the real date. Restart `pnpm dev` if it doesn't
 pick up the change.
+
+`CHALLENGE_TODAY` only works in development (`pnpm dev`) and tests.
+Production builds (`pnpm build`, `pnpm start` and the Docker image) ignore it
+and always use the real date in Lisbon.
 
 ## Deploying with Docker
 
@@ -139,7 +138,7 @@ Notes:
   CPU (e.g. `arm64` on Apple silicon).
 - The image never contains `.env*` files (see `.dockerignore`). Credentials
   are passed when the container starts.
-- Don't set `CHALLENGE_TODAY` in `.env.production`.
+- `CHALLENGE_TODAY` is ignored in production, so the live site always uses the real date.
 - `docker compose logs -f` shows the server logs, including Spotify errors.
 
 ## Configuration
@@ -152,7 +151,7 @@ The challenge setup lives in `src/challenge/`:
 | `time-ranges.ts` | The 11 time ranges                                    |
 | `rules.ts`       | The 11 rules                                          |
 | `playlist.ts`    | The Spotify playlist ID (must be a public playlist)   |
-| `schedule.ts`    | Year, seed, time zone and preview mode                |
+| `schedule.ts`    | Year, seed and time zone                              |
 
 Time ranges and rules are plain lists of names. Changing the seed, the
 players, or the number or order of ranges and rules reshuffles the whole
