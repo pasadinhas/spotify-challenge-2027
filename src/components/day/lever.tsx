@@ -67,11 +67,9 @@ const INITIAL = pose(REST);
 
 export function Lever({
   spinning,
-  revealed,
   onSpin,
 }: {
   spinning: boolean;
-  revealed: boolean;
   /** Called when the lever reaches the bottom. */
   onSpin: () => void;
 }) {
@@ -306,9 +304,6 @@ export function Lever({
           </g>
         </g>
       </svg>
-      <span className="rounded-full bg-primary px-3 py-2 text-[10px] leading-tight font-black tracking-[0.12em] text-primary-foreground uppercase shadow-lg transition group-hover:bg-red-400 group-disabled:opacity-60 sm:px-3 sm:text-xs sm:whitespace-nowrap">
-        {spinning ? "Rolling…" : revealed ? "Spin again" : "Pull to spin"}
-      </span>
     </button>
   );
 }

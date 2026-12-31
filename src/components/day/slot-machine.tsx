@@ -69,7 +69,7 @@ export function SlotMachine({ date, slots }: { date: string; slots: Slots }) {
               revealed={revealed}
             />
           </div>
-          <Lever spinning={spinning} onSpin={spin} revealed={revealed} />
+          <Lever spinning={spinning} onSpin={spin} />
         </div>
       </div>
     </figure>
