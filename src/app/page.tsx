@@ -7,15 +7,19 @@ import { DateNav } from "@/components/day/date-nav";
 import { DayReveal } from "@/components/day/day-reveal";
 import { formatFullDate } from "@/components/day/format";
 import { SongCard } from "@/components/day/song-card";
+import { SongSearch } from "@/components/search/song-search";
 
 export default function Page(props: PageProps<"/">) {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-8 px-5 py-8 sm:px-8 sm:py-12">
-      <header className="flex flex-col items-center text-center">
+      <header className="relative flex flex-col items-center px-12 text-center">
         <h1 className="text-4xl font-black tracking-tight sm:text-6xl">
           Spotify <span className="text-primary">Challenge</span>{" "}
           <span className="text-muted-foreground">{schedule.year}</span>
         </h1>
+        <div className="absolute top-0 right-0">
+          <SongSearch />
+        </div>
       </header>
       <Suspense fallback={<p className="text-center">Loading…</p>}>
         <Day searchParams={props.searchParams} />

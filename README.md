@@ -78,6 +78,7 @@ songs, and `/api/playlist` returns an error.
 | `/`                  | The day page. Use `?date=2027-03-12` to view an earlier day.             |
 | `/debug`             | The full schedule, with any date viewable, progress and upcoming days. Development only: 404 in production, so it can't spoil future days. |
 | `/api/playlist`      | The challenge playlist and all its tracks, as JSON.                      |
+| `/api/search?q=`     | Songs from every year's playlist whose title or artist matches `q`. This year's songs for days after today are left out. |
 | `/api/health`        | `{"status":"ok"}`, for the Docker healthcheck.                           |
 
 ## Testing with other dates
@@ -150,7 +151,7 @@ The challenge setup lives in `src/challenge/`:
 | `players.ts`     | Players, in turn order                                |
 | `time-ranges.ts` | The 11 time ranges                                    |
 | `rules.ts`       | The 11 rules                                          |
-| `playlist.ts`    | The Spotify playlist ID (must be a public playlist)   |
+| `playlist.ts`    | This year's and past years' Spotify playlist IDs (must be public) |
 | `schedule.ts`    | Year, seed and time zone                              |
 
 Time ranges and rules are plain lists of names. Changing the seed, the
@@ -170,9 +171,10 @@ order.
 
 ```
 src/
-  app/                 Routes: the day page, /debug and /api/playlist
+  app/                 Routes: the day page, /debug and the API
   challenge/           The 2027 setup and app logic (day view, current date)
   components/day/      Components for the day page
+  components/search/   The search button and dialog
   components/ui/       shadcn/ui components
   lib/schedule/        Generic scheduling: dates, seeded shuffle, schedule
   lib/spotify/         Spotify Web API client
