@@ -6,44 +6,66 @@ import { RULES } from "@/challenge/rules";
 import { TIME_RANGES } from "@/challenge/time-ranges";
 import { Lever } from "./lever";
 
-const spinTime = 2800;
+/** When each reel stops, in ms after the lever is pulled. */
+const RANGE_STOPS_AT = 2000;
+const RULE_STOPS_AT = 2600;
+
+type Locked = { range: boolean; rule: boolean };
+const UNLOCKED: Locked = { range: false, rule: false };
 
 export function SlotMachine({ date, slots }: { date: string; slots: Slots }) {
   const [spinning, setSpinning] = useState(false);
-  const [revealed, setRevealed] = useState(false);
+  const [locked, setLocked] = useState<Locked>(UNLOCKED);
   const [preview, setPreview] = useState({ timeRange: "???", rule: "???" });
+  // The interval reads this, so a stopped reel stays put while the other spins.
+  const lockedRef = useRef<Locked>(UNLOCKED);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(
     () => () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      for (const timeout of timeoutsRef.current) clearTimeout(timeout);
     },
     [],
   );
+
+  function lock(next: Locked) {
+    lockedRef.current = next;
+    setLocked(next);
+  }
 
   function spin() {
     if (spinning) return;
 
     setSpinning(true);
-    setRevealed(false);
+    lock(UNLOCKED);
     intervalRef.current = setInterval(() => {
-      setPreview({
-        timeRange: TIME_RANGES[Math.floor(Math.random() * TIME_RANGES.length)],
-        rule: RULES[Math.floor(Math.random() * RULES.length)],
-      });
+      setPreview((current) => ({
+        timeRange: lockedRef.current.range
+          ? current.timeRange
+          : TIME_RANGES[Math.floor(Math.random() * TIME_RANGES.length)],
+        rule: lockedRef.current.rule
+          ? current.rule
+          : RULES[Math.floor(Math.random() * RULES.length)],
+      }));
     }, 90);
 
-    timeoutRef.current = setTimeout(() => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-      setPreview({ timeRange: slots.range, rule: slots.rule });
-      setSpinning(false);
-      setRevealed(true);
-    }, spinTime);
+    timeoutsRef.current = [
+      setTimeout(() => {
+        lock({ range: true, rule: false });
+        setPreview((current) => ({ ...current, timeRange: slots.range }));
+      }, RANGE_STOPS_AT),
+      setTimeout(() => {
+        if (intervalRef.current) clearInterval(intervalRef.current);
+        lock({ range: true, rule: true });
+        setPreview({ timeRange: slots.range, rule: slots.rule });
+        setSpinning(false);
+      }, RULE_STOPS_AT),
+    ];
   }
 
-  const visible = revealed || spinning;
+  const visible = spinning || locked.rule;
 
   return (
     <figure
@@ -58,14 +80,14 @@ export function SlotMachine({ date, slots }: { date: string; slots: Slots }) {
             <Reel
               label="Time range"
               value={visible ? preview.timeRange : "Spin to reveal"}
-              spinning={spinning}
-              revealed={revealed}
+              spinning={spinning && !locked.range}
+              revealed={locked.range}
             />
             <Reel
               label="Rule"
               value={visible ? preview.rule : "Your rule is waiting"}
-              spinning={spinning}
-              revealed={revealed}
+              spinning={spinning && !locked.rule}
+              revealed={locked.rule}
             />
           </div>
           <Lever spinning={spinning} onSpin={spin} />
