@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { getDayView } from "@/challenge/day-view";
-import { currentDate } from "@/challenge/schedule";
+import { currentDate, schedule } from "@/challenge/schedule";
 import { getChallengePlaylist } from "@/challenge/spotify";
 import { DateNav } from "@/components/day/date-nav";
 import { formatFullDate } from "@/components/day/format";
@@ -11,16 +11,11 @@ import { SongCard } from "@/components/day/song-card";
 export default function Page(props: PageProps<"/">) {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-8 px-5 py-8 sm:px-8 sm:py-12">
-      <header className="flex flex-col items-center gap-3 text-center">
-        <p className="rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-bold tracking-[0.24em] text-white/60 uppercase">
-          A year of music · 2027
-        </p>
+      <header className="flex flex-col items-center text-center">
         <h1 className="text-4xl font-black tracking-tight sm:text-6xl">
-          Spotify <span className="text-primary">Challenge</span>
+          Spotify <span className="text-primary">Challenge</span>{" "}
+          <span className="text-muted-foreground">{schedule.year}</span>
         </h1>
-        <p className="max-w-lg text-sm text-muted-foreground sm:text-base">
-          One song a day. Pull the lever to reveal today’s time range and rule.
-        </p>
       </header>
       <Suspense fallback={<p className="text-center">Loading…</p>}>
         <Day searchParams={props.searchParams} />
