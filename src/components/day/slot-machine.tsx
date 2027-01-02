@@ -129,13 +129,16 @@ function Reel({
 }) {
   return (
     <div
-      className={`slot-reel relative flex min-h-20 flex-col items-center justify-center overflow-hidden rounded-xl border px-3 py-3 text-center sm:min-h-24 sm:px-5 ${revealed ? "border-orange-400/70 bg-orange-400/10" : "border-white/10 bg-muted"}`}
+      className={`slot-reel @container relative flex min-h-20 flex-col items-center justify-center overflow-hidden rounded-xl border px-3 py-3 text-center sm:min-h-24 sm:px-5 ${revealed ? "border-orange-400/70 bg-orange-400/10" : "border-white/10 bg-muted"}`}
     >
       <span className="mb-1 text-[10px] font-bold tracking-[0.18em] text-white/35 uppercase">
         {label}
       </span>
       <span
-        className={`max-w-full text-lg font-bold leading-tight sm:text-2xl ${spinning ? "slot-value-spinning" : revealed ? "slot-value-revealed" : "text-white/35"}`}
+        // Scale with the reel's width so the longest value ("Instrumental (no
+        // vocals)", ~11em in Geist bold) stays on one line. The size depends
+        // only on the width, so it doesn't jump while the reel spins.
+        className={`max-w-full whitespace-nowrap text-[length:clamp(0.75rem,8cqi,1.5rem)] font-bold leading-tight ${spinning ? "slot-value-spinning" : revealed ? "slot-value-revealed" : "text-white/35"}`}
       >
         {value}
       </span>
